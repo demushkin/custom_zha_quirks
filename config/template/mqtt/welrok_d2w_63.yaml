@@ -1,0 +1,450 @@
+# Welrok D2W-63 — MQTT package
+# Топик: welrok/welrok d2w_4CE2B0_F3/{get|set}/{telemetry|parameters|api}
+#
+mqtt:
+  sensor:
+    - name: Напряжение
+      unique_id: welrok_d2w_voltage
+      default_entity_id: sensor.welrok_d2w_voltage
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ value_json.telemetry.u['15'] }}"
+      unit_of_measurement: V
+      device_class: voltage
+      state_class: measurement
+      suggested_display_precision: 0
+      expire_after: 180
+      qos: 1
+      device: &welrok_d2w_device
+        identifiers: [welrok_d2w_4CE2B0_F3]
+        name: Welrok D2W-63
+        manufacturer: Welrok
+        model: D2W-63
+
+    - name: Верхний порог
+      unique_id: welrok_d2w_voltage_upper
+      default_entity_id: sensor.welrok_d2w_voltage_upper
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ value_json.telemetry.u['13'] }}"
+      unit_of_measurement: V
+      device_class: voltage
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Нижний порог
+      unique_id: welrok_d2w_voltage_lower
+      default_entity_id: sensor.welrok_d2w_voltage_lower
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ value_json.telemetry.u['14'] }}"
+      unit_of_measurement: V
+      device_class: voltage
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Температура
+      unique_id: welrok_d2w_temperature
+      default_entity_id: sensor.welrok_d2w_temperature
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ (value_json.telemetry.t['0'] | float(0) / 16) | round(1) }}"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Температура МК
+      unique_id: welrok_d2w_temperature_mcu
+      default_entity_id: sensor.welrok_d2w_temperature_mcu
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ (value_json.telemetry.t['7'] | float(0) / 16) | round(1) }}"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Wi‑Fi сигнал
+      unique_id: welrok_d2w_rssi
+      default_entity_id: sensor.welrok_d2w_rssi
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ value_json.telemetry.o['0'] }}"
+      unit_of_measurement: dBm
+      device_class: signal_strength
+      state_class: measurement
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: До включения нагрузки
+      unique_id: welrok_d2w_delay_remaining
+      default_entity_id: sensor.welrok_d2w_delay_remaining
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ value_json.telemetry.m['10'] }}"
+      unit_of_measurement: s
+      device_class: duration
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Тип блокировки
+      unique_id: welrok_d2w_lock_type
+      default_entity_id: sensor.welrok_d2w_lock_type
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: >-
+        {% set m = {0:'нет',1:'облако',2:'локальная сеть',3:'облако и LAN'} %}
+        {{ m.get(value_json.telemetry.m['3'] | int(-1), value_json.telemetry.m['3']) }}
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+  binary_sensor:
+    - name: Реле
+      unique_id: welrok_d2w_relay
+      default_entity_id: binary_sensor.welrok_d2w_relay
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.f['10'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: power
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Авария
+      unique_id: welrok_d2w_alarm
+      default_entity_id: binary_sensor.welrok_d2w_alarm
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.f['13'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: problem
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Авария высокое напряжение
+      unique_id: welrok_d2w_overvoltage
+      default_entity_id: binary_sensor.welrok_d2w_overvoltage
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.f['14'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: problem
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Авария низкое напряжение
+      unique_id: welrok_d2w_undervoltage
+      default_entity_id: binary_sensor.welrok_d2w_undervoltage
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.f['15'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: problem
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Перегрев
+      unique_id: welrok_d2w_overheat
+      default_entity_id: binary_sensor.welrok_d2w_overheat
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.f['0'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: problem
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Блокировка REP
+      unique_id: welrok_d2w_rep_lock
+      default_entity_id: binary_sensor.welrok_d2w_rep_lock
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.f['12'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: lock
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Выключено с кнопки
+      unique_id: welrok_d2w_device_off
+      default_entity_id: binary_sensor.welrok_d2w_device_off
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/telemetry"
+      value_template: "{{ iif(value_json.telemetry.m['1'] | int(0) == 1, 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Блокировка LAN
+      unique_id: welrok_d2w_lan_block
+      default_entity_id: binary_sensor.welrok_d2w_lan_block
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      value_template: "{{ iif(value_json.par['114'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: lock
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Блокировка облака
+      unique_id: welrok_d2w_cloud_block
+      default_entity_id: binary_sensor.welrok_d2w_cloud_block
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      value_template: "{{ iif(value_json.par['115'], 'ON', 'OFF') }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: lock
+      entity_category: diagnostic
+      expire_after: 180
+      qos: 1
+      device: *welrok_d2w_device
+
+  switch:
+    - name: Разрешить нагрузку
+      unique_id: welrok_d2w_load
+      default_entity_id: switch.welrok_d2w_load
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ 'OFF' if value_json.par['119'] else 'ON' }}"
+      payload_on: '{"deviceId":0,"par":[[119,7,"0"]]}'
+      payload_off: '{"deviceId":0,"par":[[119,7,"1"]]}'
+      state_on: "ON"
+      state_off: "OFF"
+      icon: mdi:electric-switch
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Блокировка кнопок
+      unique_id: welrok_d2w_children_lock
+      default_entity_id: switch.welrok_d2w_children_lock
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ 'ON' if value_json.par['126'] else 'OFF' }}"
+      payload_on: '{"deviceId":0,"par":[[126,7,"1"]]}'
+      payload_off: '{"deviceId":0,"par":[[126,7,"0"]]}'
+      state_on: "ON"
+      state_off: "OFF"
+      icon: mdi:lock
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Режим генератора
+      unique_id: welrok_d2w_generator_mode
+      default_entity_id: switch.welrok_d2w_generator_mode
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ 'ON' if value_json.par['116'] else 'OFF' }}"
+      payload_on: '{"deviceId":0,"par":[[116,7,"1"]]}'
+      payload_off: '{"deviceId":0,"par":[[116,7,"0"]]}'
+      state_on: "ON"
+      state_off: "OFF"
+      icon: mdi:engine
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Защита REP
+      unique_id: welrok_d2w_rep
+      default_entity_id: switch.welrok_d2w_rep
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ 'ON' if value_json.par['117'] else 'OFF' }}"
+      payload_on: '{"deviceId":0,"par":[[117,7,"1"]]}'
+      payload_off: '{"deviceId":0,"par":[[117,7,"0"]]}'
+      state_on: "ON"
+      state_off: "OFF"
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Режим Pro
+      unique_id: welrok_d2w_pro_mode
+      default_entity_id: switch.welrok_d2w_pro_mode
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ 'ON' if value_json.par['124'] else 'OFF' }}"
+      payload_on: '{"deviceId":0,"par":[[124,7,"1"]]}'
+      payload_off: '{"deviceId":0,"par":[[124,7,"0"]]}'
+      state_on: "ON"
+      state_off: "OFF"
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+  number:
+    - name: Верхний предел
+      unique_id: welrok_d2w_upper_limit
+      default_entity_id: number.welrok_d2w_upper_limit
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['1'] }}"
+      command_template: '{"deviceId":0,"par":[[1,4,"{{ value }}"]]}'
+      min: 230
+      max: 280
+      step: 1
+      mode: box
+      unit_of_measurement: V
+      device_class: voltage
+      icon: mdi:arrow-up-bold
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Нижний предел
+      unique_id: welrok_d2w_lower_limit
+      default_entity_id: number.welrok_d2w_lower_limit
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['5'] }}"
+      command_template: '{"deviceId":0,"par":[[5,2,"{{ value }}"]]}'
+      min: 100
+      max: 210
+      step: 1
+      mode: box
+      unit_of_measurement: V
+      device_class: voltage
+      icon: mdi:arrow-down-bold
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Задержка включения
+      unique_id: welrok_d2w_on_delay
+      default_entity_id: number.welrok_d2w_on_delay
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['9'] }}"
+      command_template: '{"deviceId":0,"par":[[9,4,"{{ value }}"]]}'
+      min: 3
+      max: 999
+      step: 1
+      mode: box
+      unit_of_measurement: s
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Гистерезис
+      unique_id: welrok_d2w_hysteresis
+      default_entity_id: number.welrok_d2w_hysteresis
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['20'] }}"
+      command_template: '{"deviceId":0,"par":[[20,2,"{{ value }}"]]}'
+      min: 0
+      max: 5
+      step: 1
+      mode: box
+      unit_of_measurement: V
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Поправка напряжения
+      unique_id: welrok_d2w_correction
+      default_entity_id: number.welrok_d2w_correction
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['14'] }}"
+      command_template: '{"deviceId":0,"par":[[14,1,"{{ value }}"]]}'
+      min: -20
+      max: 20
+      step: 1
+      mode: box
+      unit_of_measurement: V
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Яркость
+      unique_id: welrok_d2w_brightness
+      default_entity_id: number.welrok_d2w_brightness
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['73'] }}"
+      command_template: '{"deviceId":0,"par":[[73,2,"{{ value }}"]]}'
+      min: 0
+      max: 10
+      step: 1
+      mode: box
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Срабатываний REP
+      unique_id: welrok_d2w_rep_times
+      default_entity_id: number.welrok_d2w_rep_times
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['19'] }}"
+      command_template: '{"deviceId":0,"par":[[19,2,"{{ value }}"]]}'
+      min: 1
+      max: 5
+      step: 1
+      mode: box
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+    - name: Длительность провала
+      unique_id: welrok_d2w_undervoltage_time
+      default_entity_id: number.welrok_d2w_undervoltage_time
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      value_template: "{{ value_json.par['13'] }}"
+      command_template: '{"deviceId":0,"par":[[13,6,"{{ value }}"]]}'
+      min: 0.1
+      max: 10
+      step: 0.1
+      mode: box
+      unit_of_measurement: s
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+  select:
+    - name: Тип задержки
+      unique_id: welrok_d2w_delay_type
+      default_entity_id: select.welrok_d2w_delay_type
+      state_topic: "welrok/welrok d2w_4CE2B0_F3/get/parameters"
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/parameters"
+      options:
+        - tAo
+        - tAr
+      value_template: "{{ 'tAr' if value_json.par['125'] else 'tAo' }}"
+      command_template: '{"deviceId":0,"par":[[125,7,"{{ 1 if value == ''tAr'' else 0 }}"]]}'
+      entity_category: config
+      qos: 1
+      device: *welrok_d2w_device
+
+  button:
+    - name: Обновить
+      unique_id: welrok_d2w_refresh
+      default_entity_id: button.welrok_d2w_refresh
+      command_topic: "welrok/welrok d2w_4CE2B0_F3/set/api"
+      payload_press: '{"cmd":4}'
+      entity_category: diagnostic
+      qos: 1
+      device: *welrok_d2w_device
